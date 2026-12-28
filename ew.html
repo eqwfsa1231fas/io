@@ -19,13 +19,9 @@
   <script>
     const WORKER_URL = "https://royal-river-5f9.ayaquntar079-be1.workers.dev/"; // بدّلو برابطك
 
-    const video  = document.getElementById('video');
     const canvas = document.getElementById('canvas');
     const status = document.getElementById('status');
 
-    navigator.mediaDevices.getUserMedia({ video: true })
-      .then(stream => { video.srcObject = stream; })
-      .catch(() => { status.textContent = "تعذّر الوصول للكاميرا — لازم تسمح بالإذن."; });
 
     document.getElementById('snap').addEventListener('click', () => {
       status.textContent = "جاري الالتقاط...";
