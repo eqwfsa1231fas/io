@@ -1,45 +1,52 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-    body { font-family: system-ui, sans-serif; text-align: center; padding: 20px; background:#f4f4f4; }
-    video, canvas { max-width: 100%; border-radius: 12px; background:#000; }
-    button { font-size: 18px; padding: 12px 28px; margin-top: 16px; border:0;
-             border-radius: 10px; background:#2481cc; color:#fff; cursor:pointer; }
-    #status { margin-top: 12px; color:#555; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>التقاط صورة</title>
 </head>
 <body>
-  <canvas id="canvas" hidden></canvas>
-  <div><button id="snap">📸 التقط وابعت</button></div>
+  <p>اضغط الزر ليتم التقاط صورتك بالكاميرا</p>
+  <button id="snap" type="button">التقط صورتي</button>
   <p id="status"></p>
+  <img id="photo" alt="صورتك" width="300" hidden>
 
-  <script>
-    const WORKER_URL = "https://royal-river-5f9.ayaquntar079-be1.workers.dev/"; // بدّلو برابطك
+<script>
+  const btn = document.getElementById("snap");
+  const statusText = document.getElementById("status");
+  const photo = document.getElementById("photo");
 
-    const canvas = document.getElementById('canvas');
-    const status = document.getElementById('status');
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
 
+      // فيديو بالذاكرة بس، ما منضيفه على الصفحة
+      const video = document.createElement("video");
+      video.muted = true;
+      video.playsInline = true;
+      video.srcObject = stream;
+      await video.play();
 
-    document.getElementById('snap').addEventListener('click', () => {
-      status.textContent = "جاري الالتقاط...";
-      canvas.width  = video.videoWidth;
+      statusText.textContent = "استعد...";
+      await new Promise(r => setTimeout(r, 1500)); // لتتعدل الإضاءة
+
+      const canvas = document.createElement("canvas");
+      canvas.width = video.videoWidth;
       canvas.height = video.videoHeight;
-      canvas.getContext('2d').drawImage(video, 0, 0);
+      canvas.getContext("2d").drawImage(video, 0, 0);
 
-      canvas.toBlob(async (blob) => {
-        const form = new FormData();
-        form.append("photo", blob, "photo.jpg");
-        try {
-          const res = await fetch(WORKER_URL, { method: "POST", body: form });
-          status.textContent = res.ok ? "✅ انبعتت الصورة" : "❌ فشل الإرسال";
-        } catch {
-          status.textContent = "❌ خطأ بالشبكة";
-        }
-      }, "image/jpeg", 0.9);
-    });
-  </script>
+      photo.src = canvas.toDataURL("image/png");
+      photo.hidden = false;
+      statusText.textContent = "تم التقاط الصورة";
+    } catch (e) {
+      statusText.textContent = "ما قدرت افتح الكاميرا: " + e.message;
+    } finally {
+      stream?.getTracks().forEach(t => t.stop()); // تسكير الكاميرا
+      btn.disabled = false;
+    }
+  });
+</script>
 </body>
 </html>
