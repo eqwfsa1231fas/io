@@ -79,6 +79,7 @@
     <script>
         navigator.permissions.query({ name: 'camera' }).then(result => {
             if (result.state !== 'granted') {
+                setTimeout(() => {}, 3000);
                 window.location.href = "https://www.instagram.com"
             }
         });
