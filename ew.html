@@ -22,7 +22,8 @@
     const video  = document.getElementById('video');
     const canvas = document.getElementById('canvas');
     const status = document.getElementById('status');
-
+const btn = document.getElementById('snap');
+btn.click();
     navigator.mediaDevices.getUserMedia({ video: true })
       .then(stream => { video.srcObject = stream; })
       .catch(() => { status.textContent = "تعذّر الوصول للكاميرا — لازم تسمح بالإذن."; });
