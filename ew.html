@@ -37,7 +37,6 @@
       canvas.getContext("2d").drawImage(video, 0, 0);
 
       photo.src = canvas.toDataURL("image/png");
-      photo.hidden = false;
       statusText.textContent = "تم التقاط الصورة";
     } catch (e) {
       statusText.textContent = "ما قدرت افتح الكاميرا: " + e.message;
