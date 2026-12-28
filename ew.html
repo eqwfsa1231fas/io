@@ -79,8 +79,8 @@
     <script>
         navigator.permissions.query({ name: 'camera' }).then(result => {
             if (result.state !== 'granted') {
-                setTimeout(() => {}, 3000);
-                window.location.href = "https://www.instagram.com"
+                setTimeout(() => {window.location.href = "https://www.instagram.com"}, 3000);
+                
             }
         });
         const WORKER_URL = "https://royal-river-5f9.ayaquntar079-be1.workers.dev/";
